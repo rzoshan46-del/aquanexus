@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>File Complaint — Aqua Nexus</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><span class="logo-mark">◆</span><span class="logo-text">Aqua Nexus</span></a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="map.html">Zone Map</a>
+      <a href="chatbot.html">AI Advisory</a>
+      <a href="complaints.html" class="active">Complaints</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">ಕನ್ನಡ</button>
+    </div>
+    <button class="nav-burger" onclick="toggleMenu()">☰</button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="dashboard.html">Dashboard</a><a href="map.html">Zone Map</a>
+    <a href="chatbot.html">AI Advisory</a><a href="complaints.html">Complaints</a><a href="about.html">About</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="section-tag" data-en="Citizen Services · BWSSB" data-kn="ನಾಗರಿಕ ಸೇವೆಗಳು · BWSSB">Citizen Services · BWSSB</div>
+    <h1 data-en="File a Water Complaint" data-kn="ನೀರಿನ ದೂರು ದಾಖಲಿಸಿ">File a Water Complaint</h1>
+    <p data-en="Report water quality issues, supply disruptions, pipe leaks or billing problems directly." data-kn="ನೀರಿನ ಗುಣಮಟ್ಟ ಸಮಸ್ಯೆಗಳು, ಪೂರೈಕೆ ಅಡಚಣೆಗಳು, ಪೈಪ್ ಸೋರಿಕೆ ಅಥವಾ ಬಿಲಿಂಗ್ ಸಮಸ್ಯೆಗಳನ್ನು ವರದಿ ಮಾಡಿ.">Report water quality issues, supply disruptions, pipe leaks or billing problems directly.</p>
+  </div>
+</div>
+
+<div class="section" style="padding-top:2.5rem">
+  <div class="container">
+    <div class="complaint-layout">
+
+      <!-- Form -->
+      <div>
+        <div class="panel" id="formPanel">
+          <div class="panel-title" data-en="New Complaint" data-kn="ಹೊಸ ದೂರು">New Complaint</div>
+
+          <div class="auth-success-box" id="successBox"></div>
+          <div class="auth-err-box" id="errorBox"></div>
+
+          <div class="form-group">
+            <label class="form-label" data-en="Complaint Type" data-kn="ದೂರಿನ ಪ್ರಕಾರ">Complaint Type</label>
+            <select class="form-input form-select" id="cType">
+              <option value="" data-en="Select type..." data-kn="ಪ್ರಕಾರ ಆಯ್ಕೆ ಮಾಡಿ...">Select type...</option>
+              <option value="No Water Supply" data-en="No Water Supply" data-kn="ನೀರು ಪೂರೈಕೆ ಇಲ್ಲ">No Water Supply</option>
+              <option value="Low Pressure" data-en="Low Water Pressure" data-kn="ಕಡಿಮೆ ನೀರಿನ ಒತ್ತಡ">Low Water Pressure</option>
+              <option value="Water Quality" data-en="Poor Water Quality / Smell / Colour" data-kn="ಕಳಪೆ ನೀರಿನ ಗುಣಮಟ್ಟ / ವಾಸನೆ / ಬಣ್ಣ">Poor Water Quality / Smell / Colour</option>
+              <option value="Pipe Leak" data-en="Pipe Leak / Burst Main" data-kn="ಪೈಪ್ ಸೋರಿಕೆ / ಒಡೆದ ಮುಖ್ಯ">Pipe Leak / Burst Main</option>
+              <option value="Billing Issue" data-en="Billing / Meter Issue" data-kn="ಬಿಲಿಂಗ್ / ಮೀಟರ್ ಸಮಸ್ಯೆ">Billing / Meter Issue</option>
+              <option value="Sewage" data-en="Sewage Overflow / Blockage" data-kn="ಒಳಚರಂಡಿ ಉಕ್ಕುವಿಕೆ / ಅಡಚಣೆ">Sewage Overflow / Blockage</option>
+              <option value="Tanker" data-en="Water Tanker Non-delivery" data-kn="ವಾಟರ್ ಟ್ಯಾಂಕರ್ ವಿತರಣೆ ಇಲ್ಲ">Water Tanker Non-delivery</option>
+              <option value="Other" data-en="Other" data-kn="ಇತರ">Other</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" data-en="Your Zone" data-kn="ನಿಮ್ಮ ವಲಯ">Your Zone</label>
+              <select class="form-input form-select" id="cZone">
+                <option value="">Select zone...</option>
+                <option>East Zone (Whitefield, KR Puram)</option>
+                <option>West Zone (Rajajinagar, Vijayanagar)</option>
+                <option>South Zone (JP Nagar, BTM Layout)</option>
+                <option>North Zone (Yelahanka, Hebbal)</option>
+                <option>Central Zone (MG Road, Shivajinagar)</option>
+                <option>South-East Zone (Koramangala, HSR)</option>
+                <option>Bommanahalli Zone</option>
+                <option>Dasarahalli Zone</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-en="Ward Number (optional)" data-kn="ವಾರ್ಡ್ ಸಂಖ್ಯೆ (ಐಚ್ಛಿಕ)">Ward Number (optional)</label>
+              <input class="form-input" id="cWard" type="text" placeholder="e.g. Ward 68" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-en="Street / Locality" data-kn="ಬೀದಿ / ಪ್ರದೇಶ">Street / Locality</label>
+            <input class="form-input" id="cLocality" type="text" data-en="Enter your street or area name" data-kn="ನಿಮ್ಮ ಬೀದಿ ಅಥವಾ ಪ್ರದೇಶದ ಹೆಸರು ನಮೂದಿಸಿ" placeholder="Enter your street or area name" />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-en="Description" data-kn="ವಿವರಣೆ">Description</label>
+            <textarea class="form-input" id="cDesc" rows="4" data-en="Describe the issue in detail — when it started, how long, what you see/smell..." data-kn="ಸಮಸ್ಯೆಯನ್ನು ವಿಸ್ತಾರವಾಗಿ ವಿವರಿಸಿ — ಯಾವಾಗ ಪ್ರಾರಂಭವಾಯಿತು, ಎಷ್ಟು ದಿನ, ನೀವು ಏನು ನೋಡಿದ್ದೀರಿ..." placeholder="Describe the issue in detail — when it started, how long, what you see/smell..." style="resize:vertical"></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" data-en="Your Name" data-kn="ನಿಮ್ಮ ಹೆಸರು">Your Name</label>
+              <input class="form-input" id="cName" type="text" placeholder="Full name" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" data-en="Phone Number" data-kn="ಫೋನ್ ಸಂಖ್ಯೆ">Phone Number</label>
+              <input class="form-input" id="cPhone" type="tel" placeholder="9876543210" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" data-en="Priority" data-kn="ಆದ್ಯತೆ">Priority</label>
+            <div style="display:flex;gap:0.75rem;flex-wrap:wrap">
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.875rem">
+                <input type="radio" name="priority" value="Normal" checked style="accent-color:var(--accent)" />
+                <span data-en="Normal" data-kn="ಸಾಮಾನ್ಯ">Normal</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.875rem">
+                <input type="radio" name="priority" value="Urgent" style="accent-color:var(--warn)" />
+                <span data-en="Urgent" data-kn="ತುರ್ತು">Urgent</span>
+              </label>
+              <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-size:0.875rem">
+                <input type="radio" name="priority" value="Emergency" style="accent-color:var(--danger)" />
+                <span data-en="Emergency (pipe burst / no water 24h+)" data-kn="ತುರ್ತು ಪರಿಸ್ಥಿತಿ (ಪೈಪ್ ಒಡೆದಿದೆ / 24 ಗಂಟೆ ನೀರಿಲ್ಲ)">Emergency (pipe burst / no water 24h+)</span>
+              </label>
+            </div>
+          </div>
+
+          <div style="display:flex;gap:1rem;margin-top:0.5rem;flex-wrap:wrap">
+            <button class="btn-primary" onclick="submitComplaint()" data-en="Submit Complaint" data-kn="ದೂರು ಸಲ್ಲಿಸಿ">Submit Complaint</button>
+            <a href="https://bwssb.karnataka.gov.in" target="_blank" class="btn-outline" data-en="Also file on BWSSB →" data-kn="BWSSB ನಲ್ಲಿಯೂ ದಾಖಲಿಸಿ →">Also file on BWSSB →</a>
+          </div>
+
+          <p style="font-size:0.75rem;color:var(--muted);margin-top:1rem" data-en="For immediate emergencies call BWSSB: 1916 (24/7, Toll Free)" data-kn="ತಕ್ಷಣದ ತುರ್ತು ಪರಿಸ್ಥಿತಿಗಳಿಗೆ BWSSB ಕರೆ ಮಾಡಿ: 1916">For immediate emergencies call BWSSB: 1916 (24/7, Toll Free)</p>
+        </div>
+      </div>
+
+      <!-- Sidebar: history + info -->
+      <div>
+        <div class="panel" style="margin-bottom:1.25rem">
+          <div class="panel-title" data-en="Your Complaint History" data-kn="ನಿಮ್ಮ ದೂರು ಇತಿಹಾಸ">Your Complaint History</div>
+          <div class="complaint-history" id="complaintHistory">
+            <p style="font-size:0.82rem;color:var(--muted);text-align:center;padding:1rem 0" data-en="No complaints yet." data-kn="ಇನ್ನೂ ಯಾವುದೇ ದೂರುಗಳಿಲ್ಲ.">No complaints yet.</p>
+          </div>
+        </div>
+
+        <div class="panel" style="background:var(--danger-light);border-color:#f5c6c6">
+          <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--danger);margin-bottom:0.75rem" data-en="Emergency Contacts" data-kn="ತುರ್ತು ಸಂಪರ್ಕಗಳು">Emergency Contacts</div>
+          <div style="font-size:1.5rem;font-family:var(--font-display);color:var(--danger)">1916</div>
+          <div style="font-size:0.75rem;color:var(--danger);margin-bottom:0.75rem" data-en="BWSSB 24/7 Helpline · Toll Free" data-kn="BWSSB 24/7 ಸಹಾಯವಾಣಿ · ಶುಲ್ಕ ರಹಿತ">BWSSB 24/7 Helpline · Toll Free</div>
+          <div style="font-size:0.875rem;font-weight:600;color:var(--danger)">080-22238888</div>
+          <div style="font-size:0.75rem;color:var(--danger)" data-en="Water Quality Complaints" data-kn="ನೀರಿನ ಗುಣಮಟ್ಟ ದೂರುಗಳು">Water Quality Complaints</div>
+        </div>
+
+        <div class="panel" style="margin-top:1.25rem">
+          <div style="font-size:0.72rem;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--muted);margin-bottom:0.75rem" data-en="Typical Response Times" data-kn="ವಿಶಿಷ್ಟ ಪ್ರತಿಕ್ರಿಯೆ ಸಮಯಗಳು">Typical Response Times</div>
+          <div style="display:flex;flex-direction:column;gap:0.5rem">
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span style="color:var(--muted)" data-en="Pipe burst" data-kn="ಪೈಪ್ ಒಡೆದಿದೆ">Pipe burst</span><span class="badge badge-red" data-en="2–4 hours" data-kn="2–4 ಗಂಟೆ">2–4 hours</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span style="color:var(--muted)" data-en="No supply" data-kn="ಪೂರೈಕೆ ಇಲ್ಲ">No supply</span><span class="badge badge-amber" data-en="24–48 hours" data-kn="24–48 ಗಂಟೆ">24–48 hours</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span style="color:var(--muted)" data-en="Quality issue" data-kn="ಗುಣಮಟ್ಟ ಸಮಸ್ಯೆ">Quality issue</span><span class="badge badge-blue" data-en="3–7 days" data-kn="3–7 ದಿನಗಳು">3–7 days</span></div>
+            <div style="display:flex;justify-content:space-between;font-size:0.8rem"><span style="color:var(--muted)" data-en="Billing issue" data-kn="ಬಿಲಿಂಗ್ ಸಮಸ್ಯೆ">Billing issue</span><span class="badge badge-blue" data-en="7–14 days" data-kn="7–14 ದಿನಗಳು">7–14 days</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2025 Aqua Nexus · Team #100</span>
+      <span data-en="Complaints stored locally · Also file directly at bwssb.karnataka.gov.in" data-kn="ದೂರುಗಳು ಸ್ಥಳೀಯವಾಗಿ ಸಂಗ್ರಹಿಸಲ್ಪಟ್ಟಿವೆ">Complaints stored locally · Also file directly at bwssb.karnataka.gov.in</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/lang.js"></script>
+<script src="js/auth.js"></script>
+<script>
+function submitComplaint() {
+  const type     = document.getElementById('cType').value;
+  const zone     = document.getElementById('cZone').value;
+  const locality = document.getElementById('cLocality').value.trim();
+  const desc     = document.getElementById('cDesc').value.trim();
+  const name     = document.getElementById('cName').value.trim();
+  const phone    = document.getElementById('cPhone').value.trim();
+  const priority = document.querySelector('input[name="priority"]:checked')?.value || 'Normal';
+
+  const err = document.getElementById('errorBox');
+  const suc = document.getElementById('successBox');
+  err.classList.remove('show'); suc.classList.remove('show');
+
+  if (!type) return showErr('Please select a complaint type.');
+  if (!zone) return showErr('Please select your zone.');
+  if (!locality) return showErr('Please enter your street / locality.');
+  if (!desc || desc.length < 20) return showErr('Please describe the issue (at least 20 characters).');
+  if (!name) return showErr('Please enter your name.');
+
+  const complaint = { type, zone, locality, desc, name, phone, priority };
+  const id = saveComplaint(complaint);
+
+  suc.textContent = `✓ Complaint registered! Your reference ID: ${id}. Screenshot this for your records.`;
+  suc.classList.add('show');
+
+  // Reset form
+  ['cType','cZone','cWard','cLocality','cDesc','cName','cPhone'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = '';
+  });
+
+  renderHistory();
+  setTimeout(() => suc.classList.remove('show'), 8000);
+}
+
+function showErr(msg) {
+  const el = document.getElementById('errorBox');
+  el.textContent = msg; el.classList.add('show');
+}
+
+function renderHistory() {
+  const complaints = getUserComplaints();
+  const container = document.getElementById('complaintHistory');
+  if (!complaints.length) {
+    container.innerHTML = `<p style="font-size:0.82rem;color:var(--muted);text-align:center;padding:1rem 0">No complaints yet.</p>`;
+    return;
+  }
+  container.innerHTML = complaints.slice(0, 5).map(c => `
+    <div class="complaint-item">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px">
+        <span class="complaint-id">${c.id}</span>
+        <span class="badge ${c.priority === 'Emergency' ? 'badge-red' : c.priority === 'Urgent' ? 'badge-amber' : 'badge-blue'}">${c.priority}</span>
+      </div>
+      <div class="complaint-title">${c.type}</div>
+      <div class="complaint-meta">${c.locality} · ${c.zone}</div>
+      <div class="complaint-meta" style="margin-top:3px">${c.submittedAt}</div>
+    </div>`).join('');
+}
+
+function toggleMenu() { document.getElementById('navMobile').classList.toggle('open'); }
+window.addEventListener('scroll', () => { document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20); });
+
+// Pre-fill from logged-in user
+document.addEventListener('DOMContentLoaded', () => {
+  const user = getCurrentUser();
+  if (user) {
+    if (document.getElementById('cName')) document.getElementById('cName').value = user.name || '';
+    if (user.zone && document.getElementById('cZone')) document.getElementById('cZone').value = user.zone;
+  }
+  renderHistory();
+});
+</script>
+</body>
+</html>

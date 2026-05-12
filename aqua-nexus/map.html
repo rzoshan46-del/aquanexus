@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zone Map — Aqua Nexus</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    .map-layout { display: grid; grid-template-columns: 1fr 320px; gap: 1.5rem; align-items: start; }
+    #map { height: 580px; border-radius: var(--radius-lg); border: 1px solid var(--border); z-index: 1; }
+    .zone-sidebar { display: flex; flex-direction: column; gap: 1rem; }
+    .zone-card { padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+    .zone-card:hover, .zone-card.active { border-color: var(--accent); background: var(--white); }
+    .zone-card-name { font-size: 0.9rem; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+    .zone-card-areas { font-size: 0.72rem; color: var(--muted); margin-bottom: 8px; }
+    .zone-card-stats { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .map-legend { margin-top: 1rem; }
+    .legend-title { font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 0.6rem; }
+    .filter-row { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .filter-btn { padding: 0.35rem 0.85rem; border-radius: 100px; border: 1.5px solid var(--border); font-size: 0.78rem; font-weight: 500; background: var(--white); cursor: pointer; font-family: var(--font-body); transition: all 0.15s; color: var(--ink-3); }
+    .filter-btn.active, .filter-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    @media(max-width:900px){ .map-layout{grid-template-columns:1fr;} #map{height:400px;} }
+  </style>
+</head>
+<body>
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><span class="logo-mark">◆</span><span class="logo-text">Aqua Nexus</span></a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="map.html">Zone Map</a>
+      <a href="chatbot.html">AI Advisory</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="complaints.html">Complaints</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">ಕನ್ನಡ</button>
+    </div>
+    <button class="nav-burger" onclick="toggleMenu()">☰</button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="dashboard.html">Dashboard</a><a href="map.html">Zone Map</a>
+    <a href="chatbot.html">AI Advisory</a><a href="about.html">About</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="section-tag" data-en="Interactive · All 8 BBMP Zones" data-kn="ಸಂವಾದಾತ್ಮಕ · ಎಲ್ಲಾ 8 BBMP ವಲಯಗಳು">Interactive · All 8 BBMP Zones</div>
+    <h1 data-en="Bangalore Zone Intelligence Map" data-kn="ಬೆಂಗಳೂರು ವಲಯ ಬುದ್ಧಿಮತ್ತೆ ನಕ್ಷೆ">Bangalore Zone Intelligence Map</h1>
+    <p data-en="Click any zone marker to see water stress, supply-demand data, and quality status." data-kn="ನೀರಿನ ಒತ್ತಡ, ಪೂರೈಕೆ-ಬೇಡಿಕೆ ಮಾಹಿತಿ ಮತ್ತು ಗುಣಮಟ್ಟ ಸ್ಥಿತಿ ನೋಡಲು ಯಾವುದೇ ವಲಯ ಮಾರ್ಕರ್ ಕ್ಲಿಕ್ ಮಾಡಿ.">Click any zone marker to see water stress, supply-demand data, and quality status.</p>
+  </div>
+</div>
+
+<div class="section" style="padding-top:2.5rem">
+  <div class="container">
+
+    <div class="filter-row">
+      <button class="filter-btn active" onclick="filterZones('all', this)" data-en="All Zones" data-kn="ಎಲ್ಲಾ ವಲಯಗಳು">All Zones</button>
+      <button class="filter-btn" onclick="filterZones('Critical', this)" data-en="⚠ Critical" data-kn="⚠ ಗಂಭೀರ">⚠ Critical</button>
+      <button class="filter-btn" onclick="filterZones('High', this)" data-en="High Stress" data-kn="ಹೆಚ್ಚಿನ ಒತ್ತಡ">High Stress</button>
+      <button class="filter-btn" onclick="filterZones('Medium', this)" data-en="Medium Stress" data-kn="ಮಧ್ಯಮ ಒತ್ತಡ">Medium Stress</button>
+      <button class="filter-btn" onclick="filterZones('Low', this)" data-en="Low Stress" data-kn="ಕಡಿಮೆ ಒತ್ತಡ">Low Stress</button>
+    </div>
+
+    <div class="map-layout">
+      <div>
+        <div id="map"></div>
+        <div class="map-legend" style="margin-top:1rem;display:flex;gap:1.5rem;flex-wrap:wrap">
+          <div class="legend-title" style="width:100%" data-en="Stress Level Legend" data-kn="ಒತ್ತಡ ಮಟ್ಟ ದಂತಕಥೆ">Stress Level Legend</div>
+          <div class="legend-item"><div class="legend-dot" style="background:#1a7a4a"></div><span data-en="Low" data-kn="ಕಡಿಮೆ">Low</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#b7660a"></div><span data-en="Medium" data-kn="ಮಧ್ಯಮ">Medium</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div><span data-en="High" data-kn="ಹೆಚ್ಚು">High</span></div>
+          <div class="legend-item"><div class="legend-dot" style="background:#7b1d1d"></div><span data-en="Critical" data-kn="ಗಂಭೀರ">Critical</span></div>
+        </div>
+      </div>
+
+      <div class="zone-sidebar" id="zoneSidebar"></div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2025 Aqua Nexus · Team #100</span>
+      <span data-en="Map data: OpenStreetMap contributors" data-kn="ನಕ್ಷೆ ಮಾಹಿತಿ: OpenStreetMap ಕೊಡುಗೆದಾರರು">Map data: OpenStreetMap contributors</span>
+    </div>
+  </div>
+</footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/lang.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/data.js"></script>
+<script>
+let map, markers = [];
+
+function initMap() {
+  map = L.map('map', { zoomControl: true, scrollWheelZoom: false }).setView([12.9716, 77.5946], 11);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OSM</a> &copy; <a href="https://carto.com/">CARTO</a>',
+    subdomains: 'abcd', maxZoom: 19
+  }).addTo(map);
+  renderMarkers();
+  renderSidebar();
+}
+
+function getMarkerIcon(stress) {
+  const colors = { 'Low': '#1a7a4a', 'Medium': '#b7660a', 'High': '#c0392b', 'Critical': '#7b1d1d' };
+  const color = colors[stress] || '#6b7280';
+  return L.divIcon({
+    className: '',
+    html: `<div style="width:18px;height:18px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.3)"></div>`,
+    iconSize: [18, 18], iconAnchor: [9, 9]
+  });
+}
+
+function renderMarkers(filter = 'all') {
+  markers.forEach(m => map.removeLayer(m.marker));
+  markers = [];
+  const lang = localStorage.getItem('aq_lang') || 'en';
+  const zones = getZoneData();
+
+  zones.forEach(z => {
+    if (filter !== 'all' && z.stress !== filter) return;
+    const gap = z.demand - z.supply;
+    const zName = lang === 'kn' ? z.nameKn : z.name;
+    const qLabel = lang === 'kn' ? z.qualityKn : z.quality;
+    const sLabel = lang === 'kn' ? z.stressKn : z.stress;
+    const popupContent = `
+      <div style="font-family:-apple-system,sans-serif;min-width:200px;padding:4px">
+        <div style="font-weight:700;font-size:0.95rem;margin-bottom:8px;color:#0d1117">${zName}</div>
+        <div style="font-size:0.75rem;color:#6b7280;margin-bottom:8px">${z.areas}</div>
+        <table style="width:100%;font-size:0.78rem;border-collapse:collapse">
+          <tr><td style="padding:3px 0;color:#6b7280">${lang==='kn'?'ಪೂರೈಕೆ':'Supply'}</td><td style="text-align:right;font-weight:600;color:#0a7ea4">${z.supply} MLD</td></tr>
+          <tr><td style="padding:3px 0;color:#6b7280">${lang==='kn'?'ಬೇಡಿಕೆ':'Demand'}</td><td style="text-align:right;font-weight:600">${z.demand} MLD</td></tr>
+          <tr><td style="padding:3px 0;color:#6b7280">${lang==='kn'?'ಅಂತರ':'Gap'}</td><td style="text-align:right;font-weight:600;color:#c0392b">${gap > 0 ? gap : 0} MLD</td></tr>
+        </table>
+        <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">
+          <span style="font-size:0.68rem;padding:2px 7px;border-radius:100px;background:${stressColor(z.stress)}20;color:${stressColor(z.stress)};font-weight:600">${sLabel}</span>
+          <span style="font-size:0.68rem;padding:2px 7px;border-radius:100px;background:#e6f4ec;color:#1a7a4a;font-weight:600">${qLabel}</span>
+        </div>
+      </div>`;
+    const marker = L.marker([z.lat, z.lng], { icon: getMarkerIcon(z.stress) })
+      .bindPopup(popupContent, { maxWidth: 260 })
+      .addTo(map);
+    markers.push({ marker, zone: z });
+  });
+}
+
+function renderSidebar(filter = 'all') {
+  const lang = localStorage.getItem('aq_lang') || 'en';
+  const zones = getZoneData();
+  const filtered = filter === 'all' ? zones : zones.filter(z => z.stress === filter);
+  document.getElementById('zoneSidebar').innerHTML = filtered.map(z => {
+    const gap = z.demand - z.supply;
+    const zName = lang === 'kn' ? z.nameKn : z.name;
+    const sLabel = lang === 'kn' ? z.stressKn : z.stress;
+    const qLabel = lang === 'kn' ? z.qualityKn : z.quality;
+    return `
+      <div class="zone-card" onclick="flyTo(${z.lat}, ${z.lng})">
+        <div class="zone-card-name">${zName}</div>
+        <div class="zone-card-areas">${z.areas}</div>
+        <div class="zone-card-stats">
+          <span class="badge ${stressBadgeClass(z.stress)}">${sLabel}</span>
+          <span class="badge ${qualityBadgeClass(z.quality)}">${qLabel}</span>
+          <span style="font-size:0.72rem;color:var(--muted);margin-left:auto">${z.supply}/${z.demand} MLD</span>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function flyTo(lat, lng) {
+  map.flyTo([lat, lng], 13, { duration: 1 });
+  const m = markers.find(m => m.zone.lat === lat && m.zone.lng === lng);
+  if (m) setTimeout(() => m.marker.openPopup(), 1000);
+}
+
+function filterZones(filter, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderMarkers(filter);
+  renderSidebar(filter);
+}
+
+const _origToggle = toggleLang;
+function toggleLang() { _origToggle(); renderMarkers(); renderSidebar(); }
+
+function toggleMenu() { document.getElementById('navMobile').classList.toggle('open'); }
+window.addEventListener('scroll', () => { document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20); });
+
+document.addEventListener('DOMContentLoaded', initMap);
+</script>
+</body>
+</html>

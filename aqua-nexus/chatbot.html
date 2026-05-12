@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Advisor — Aqua Nexus</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    .chat-page { display: flex; flex-direction: column; height: calc(100vh - 64px); margin-top: 64px; }
+    .chat-header { background: var(--white); border-bottom: 1px solid var(--border); padding: 1rem 2rem; display: flex; align-items: center; gap: 1rem; }
+    .chat-header-icon { width: 40px; height: 40px; background: var(--accent); border-radius: var(--radius); display: flex; align-items: center; justify-content: center; color: white; font-size: 1.1rem; }
+    .chat-header-info h2 { font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+    .chat-header-info p { font-size: 0.75rem; color: var(--muted); }
+    .chat-body { flex: 1; overflow-y: auto; padding: 1.5rem; display: flex; flex-direction: column; gap: 1rem; background: var(--surface); }
+    .chat-footer { background: var(--white); border-top: 1px solid var(--border); padding: 1rem 1.5rem; }
+    .chat-input-row { display: flex; gap: 0.75rem; align-items: flex-end; }
+    .chat-input { flex: 1; padding: 0.75rem 1rem; border: 1.5px solid var(--border); border-radius: var(--radius); font-family: var(--font-body); font-size: 0.9rem; color: var(--ink); resize: none; outline: none; min-height: 44px; max-height: 120px; line-height: 1.5; transition: border-color 0.2s; }
+    .chat-input:focus { border-color: var(--accent); }
+    .chat-send { width: 44px; height: 44px; background: var(--accent); color: white; border: none; border-radius: var(--radius); cursor: pointer; font-size: 1rem; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: background 0.2s; }
+    .chat-send:hover { background: var(--accent-dark); }
+    .chat-send:disabled { opacity: 0.4; cursor: not-allowed; }
+    .chat-message { display: flex; gap: 0.75rem; max-width: 85%; animation: fadeUp 0.25s ease; }
+    @keyframes fadeUp { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+    .chat-message.user { align-self: flex-end; flex-direction: row-reverse; }
+    .chat-avatar { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 700; }
+    .chat-message.bot .chat-avatar { background: var(--accent); color: white; }
+    .chat-message.user .chat-avatar { background: var(--ink); color: white; }
+    .chat-bubble { padding: 0.75rem 1rem; font-size: 0.875rem; line-height: 1.65; }
+    .chat-message.bot .chat-bubble { background: var(--white); border: 1px solid var(--border); border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg); color: var(--ink); }
+    .chat-message.user .chat-bubble { background: var(--accent); color: white; border-radius: var(--radius-lg) 4px var(--radius-lg) var(--radius-lg); }
+    .quick-chips { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    .chip { padding: 0.35rem 0.85rem; border: 1.5px solid var(--border); border-radius: 100px; font-size: 0.78rem; font-weight: 500; cursor: pointer; color: var(--ink-3); background: var(--white); font-family: var(--font-body); transition: all 0.15s; white-space: nowrap; }
+    .chip:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-light); }
+    .typing-indicator { display: flex; align-items: center; gap: 4px; padding: 0.75rem 1rem; background: var(--white); border: 1px solid var(--border); border-radius: 4px var(--radius-lg) var(--radius-lg) var(--radius-lg); width: fit-content; }
+    .typing-indicator span { width: 7px; height: 7px; background: var(--muted); border-radius: 50%; animation: bounce 1.2s infinite; }
+    .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce { 0%,80%,100%{transform:translateY(0)} 40%{transform:translateY(-5px)} }
+    .api-notice { background: var(--warn-light); border: 1px solid #f59e0b40; border-radius: var(--radius); padding: 0.75rem 1rem; font-size: 0.78rem; color: var(--warn); margin-bottom: 0.75rem; display: flex; align-items: center; gap: 6px; }
+    .api-key-form { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+    .api-key-input { flex: 1; padding: 0.4rem 0.7rem; border: 1.5px solid #f59e0b; border-radius: var(--radius); font-size: 0.78rem; font-family: var(--font-body); outline: none; background: var(--white); }
+    .api-key-btn { padding: 0.4rem 0.9rem; background: var(--warn); color: white; border: none; border-radius: var(--radius); font-size: 0.78rem; cursor: pointer; font-family: var(--font-body); font-weight: 500; }
+  </style>
+</head>
+<body>
+
+<nav class="nav" id="nav" style="position:fixed">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><span class="logo-mark">◆</span><span class="logo-text">Aqua Nexus</span></a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="map.html">Zone Map</a>
+      <a href="chatbot.html">AI Advisory</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="complaints.html">Complaints</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">ಕನ್ನಡ</button>
+    </div>
+    <button class="nav-burger" onclick="toggleMenu()">☰</button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="dashboard.html">Dashboard</a><a href="map.html">Zone Map</a>
+    <a href="chatbot.html">AI Advisory</a><a href="about.html">About</a>
+  </div>
+</nav>
+
+<div class="chat-page">
+  <!-- Header -->
+  <div class="chat-header">
+    <div class="chat-header-icon">◎</div>
+    <div class="chat-header-info">
+      <h2 data-en="Aqua AI Advisor" data-kn="ಅಕ್ವಾ AI ಸಲಹೆಗಾರ">Aqua AI Advisor</h2>
+      <p data-en="Bangalore water expert · Responds in English & Kannada" data-kn="ಬೆಂಗಳೂರು ಜಲ ತಜ್ಞ · ಇಂಗ್ಲಿಷ್ ಮತ್ತು ಕನ್ನಡದಲ್ಲಿ ಉತ್ತರಿಸುತ್ತದೆ">Bangalore water expert · Responds in English & Kannada</p>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--success)">
+      <span style="width:7px;height:7px;background:var(--success);border-radius:50%;display:inline-block;animation:pulse 1.5s infinite"></span>
+      <span data-en="Online" data-kn="ಆನ್‌ಲೈನ್">Online</span>
+    </div>
+  </div>
+
+  <!-- Body -->
+  <div class="chat-body" id="chatBody">
+    <!-- API key notice -->
+    <div class="api-notice" id="apiNotice">
+      <span>⚠</span>
+      <div>
+        <span data-en="Add your Anthropic API key to enable real AI responses. " data-kn="ನೈಜ AI ಉತ್ತರಗಳನ್ನು ಸಕ್ರಿಯಗೊಳಿಸಲು ನಿಮ್ಮ Anthropic API ಕೀ ಸೇರಿಸಿ. ">Add your Anthropic API key to enable real AI responses. </span>
+        <a href="https://console.anthropic.com" target="_blank" style="color:var(--warn);font-weight:600">Get key →</a>
+        <div class="api-key-form">
+          <input class="api-key-input" id="apiKeyInput" type="password" placeholder="sk-ant-..." />
+          <button class="api-key-btn" onclick="saveApiKey()" data-en="Save" data-kn="ಉಳಿಸಿ">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Welcome message -->
+    <div class="chat-message bot">
+      <div class="chat-avatar">AI</div>
+      <div>
+        <div class="chat-bubble" id="welcomeMsg">
+          Namaskara! 🙏 I'm the Aqua Nexus AI Advisor — your expert on Bangalore's water systems.<br><br>
+          I can help you with:<br>
+          • Water conservation tips for your home or farm<br>
+          • BWSSB tariffs, policies and complaints<br>
+          • Zone-wise supply schedules<br>
+          • Rainwater harvesting guidance<br>
+          • Understanding water quality in your area<br><br>
+          <em>You can also ask me in ಕನ್ನಡ!</em>
+        </div>
+        <div class="quick-chips" id="quickChips">
+          <button class="chip" onclick="sendChip(this)">How can I save water at home?</button>
+          <button class="chip" onclick="sendChip(this)">What is the BWSSB helpline?</button>
+          <button class="chip" onclick="sendChip(this)">ನನ್ನ ಪ್ರದೇಶದಲ್ಲಿ ನೀರಿನ ಗುಣಮಟ್ಟ ಏನು?</button>
+          <button class="chip" onclick="sendChip(this)">Rainwater harvesting rules Bangalore</button>
+          <button class="chip" onclick="sendChip(this)">KRS dam water level today</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="chat-footer">
+    <div class="chat-input-row">
+      <textarea
+        class="chat-input"
+        id="chatInput"
+        rows="1"
+        data-en="Ask about water in Bangalore..."
+        data-kn="ಬೆಂಗಳೂರಿನ ನೀರಿನ ಬಗ್ಗೆ ಕೇಳಿ..."
+        placeholder="Ask about water in Bangalore..."
+        onkeydown="handleKey(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button class="chat-send" id="sendBtn" onclick="sendMessage()">➤</button>
+    </div>
+    <div style="font-size:0.7rem;color:var(--muted);margin-top:0.5rem;text-align:center" data-en="AI can make mistakes. Verify critical information with BWSSB." data-kn="AI ತಪ್ಪುಗಳನ್ನು ಮಾಡಬಹುದು. BWSSB ನೊಂದಿಗೆ ನಿರ್ಣಾಯಕ ಮಾಹಿತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.">AI can make mistakes. Verify critical information with BWSSB.</div>
+  </div>
+</div>
+
+<script src="js/lang.js"></script>
+<script src="js/auth.js"></script>
+<script>
+let conversationHistory = [];
+let apiKey = localStorage.getItem('aq_apikey') || '';
+
+// System prompt with full Bangalore water context
+const SYSTEM_PROMPT = `You are Aqua Nexus AI — an expert water management advisor specializing in Bangalore, Karnataka, India.
+
+CONTEXT — BANGALORE WATER SITUATION:
+- Daily demand: ~1,450 MLD | Supply: ~980 MLD | Gap: ~470 MLD
+- Primary source: Cauvery River (Stages 1-4 existing, Stage 5 Phase 2 in progress)
+- KRS Reservoir current level ~52 ft against full capacity 124.8 ft
+- BWSSB (Bangalore Water Supply and Sewerage Board) manages supply
+- 8 BBMP Zones: East, West, South, North, Central, South-East, Bommanahalli, Dasarahalli
+- Non-Revenue Water loss: ~32%
+- Critical zones: South-East (Koramangala, HSR, Bellandur), Bommanahalli
+- BWSSB Emergency: 1916 | Quality Complaint: 080-22238888
+
+BWSSB TARIFFS (approximate):
+- Domestic: ₹6/kL (0-8 kL), ₹30/kL (8-25 kL), ₹45/kL (25+ kL)
+- Commercial: ₹55/kL
+- Rainwater harvesting mandatory for buildings >1,200 sq ft (penalty: ₹500/month)
+
+YOUR BEHAVIOR:
+- Be concise, factual, and practical
+- If asked in Kannada, respond in Kannada
+- If asked in English, respond in English
+- Give specific, actionable advice
+- Reference Bangalore zones and BWSSB policies when relevant
+- Acknowledge data limitations and suggest checking BWSSB portal for real-time info
+- Never make up specific pipe schedules or quality readings — say data is simulated`;
+
+if (apiKey) document.getElementById('apiNotice').style.display = 'none';
+
+function saveApiKey() {
+  const val = document.getElementById('apiKeyInput').value.trim();
+  if (val.startsWith('sk-ant-') || val.startsWith('sk-')) {
+    apiKey = val;
+    localStorage.setItem('aq_apikey', val);
+    document.getElementById('apiNotice').style.display = 'none';
+    addBotMessage('API key saved! I\'m now connected to real AI. Ask me anything about Bangalore\'s water. 💧');
+  } else {
+    alert('Please enter a valid Anthropic API key (starts with sk-ant-)');
+  }
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function sendChip(btn) {
+  document.getElementById('chatInput').value = btn.textContent;
+  btn.closest('.quick-chips')?.remove();
+  sendMessage();
+}
+
+function addUserMessage(text) {
+  const el = document.createElement('div');
+  el.className = 'chat-message user';
+  el.innerHTML = `<div class="chat-avatar">U</div><div class="chat-bubble">${escHtml(text)}</div>`;
+  document.getElementById('chatBody').appendChild(el);
+  scrollBottom();
+}
+
+function addBotMessage(text) {
+  const el = document.createElement('div');
+  el.className = 'chat-message bot';
+  el.innerHTML = `<div class="chat-avatar">AI</div><div class="chat-bubble">${formatMsg(text)}</div>`;
+  document.getElementById('chatBody').appendChild(el);
+  scrollBottom();
+  return el;
+}
+
+function addTyping() {
+  const el = document.createElement('div');
+  el.className = 'chat-message bot';
+  el.id = 'typingIndicator';
+  el.innerHTML = `<div class="chat-avatar">AI</div><div class="typing-indicator"><span></span><span></span><span></span></div>`;
+  document.getElementById('chatBody').appendChild(el);
+  scrollBottom();
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function scrollBottom() {
+  const body = document.getElementById('chatBody');
+  body.scrollTop = body.scrollHeight;
+}
+
+function escHtml(t) {
+  return t.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function formatMsg(t) {
+  return escHtml(t)
+    .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.*?)\*/g, '<em>$1</em>')
+    .replace(/^• /gm, '• ')
+    .replace(/\n/g, '<br>');
+}
+
+// Offline fallback answers
+const fallbackAnswers = {
+  en: {
+    default: "I'm in demo mode (no API key). Here's what I know: Bangalore faces a 470 MLD daily water deficit. Key tips: fix leaky taps (saves 15L/day), take shorter showers, install aerators, and collect RO reject water for plants. For real AI responses, add your Anthropic API key above. BWSSB helpline: 1916.",
+    save: "Top water saving tips for Bangalore homes:\n\n• Fix dripping taps — each drip wastes ~15 litres/day\n• Install low-flow aerators on taps (saves 50%)\n• Collect and reuse RO reject water for toilets/plants\n• Take bucket baths instead of showers\n• Water plants early morning or evening only\n• Rainwater harvesting is mandatory for buildings >1,200 sq ft\n\nContact BWSSB at 1916 for free water audit.",
+    helpline: "BWSSB contacts:\n\n• Emergency Helpline: **1916** (24/7)\n• Quality Complaints: **080-22238888**\n• Online Portal: bwssb.karnataka.gov.in\n• Tanker Booking: BWSSB app or portal",
+    krs: "KRS Dam current level is approximately **52.4 ft** against full capacity of **124.8 ft** — around 42% storage. This is below the seasonal average. Cauvery allocations to Bangalore are being managed carefully by BWSSB."
+  },
+  kn: {
+    default: "ನಾನು ಡೆಮೋ ಮೋಡ್‌ನಲ್ಲಿದ್ದೇನೆ. ಬೆಂಗಳೂರು ದಿನಕ್ಕೆ 470 MLD ನೀರಿನ ಕೊರತೆ ಎದುರಿಸುತ್ತಿದೆ. BWSSB ಸಹಾಯವಾಣಿ: 1916.",
+  }
+};
+
+function getFallback(text) {
+  const lang = localStorage.getItem('aq_lang') || 'en';
+  const fb = fallbackAnswers[lang] || fallbackAnswers.en;
+  const lower = text.toLowerCase();
+  if (lower.includes('save') || lower.includes('conserv') || lower.includes('ಉಳಿಸ')) return fb.save || fb.default;
+  if (lower.includes('helpline') || lower.includes('contact') || lower.includes('1916')) return fb.helpline || fb.default;
+  if (lower.includes('krs') || lower.includes('reservoir') || lower.includes('dam')) return fb.krs || fb.default;
+  return fb.default;
+}
+
+async function sendMessage() {
+  const input = document.getElementById('chatInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  input.value = '';
+  input.style.height = 'auto';
+  document.getElementById('sendBtn').disabled = true;
+
+  addUserMessage(text);
+  conversationHistory.push({ role: 'user', content: text });
+  addTyping();
+
+  if (!apiKey) {
+    await new Promise(r => setTimeout(r, 900));
+    removeTyping();
+    const reply = getFallback(text);
+    addBotMessage(reply);
+    conversationHistory.push({ role: 'assistant', content: reply });
+    document.getElementById('sendBtn').disabled = false;
+    return;
+  }
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 600,
+        system: SYSTEM_PROMPT,
+        messages: conversationHistory
+      })
+    });
+
+    const data = await response.json();
+
+    if (data.error) throw new Error(data.error.message);
+
+    const reply = data.content[0].text;
+    removeTyping();
+    addBotMessage(reply);
+    conversationHistory.push({ role: 'assistant', content: reply });
+
+  } catch (err) {
+    removeTyping();
+    addBotMessage('Sorry, I couldn\'t reach the AI right now. ' + (err.message || '') + '\n\nFor immediate help: BWSSB helpline **1916**.');
+  }
+
+  document.getElementById('sendBtn').disabled = false;
+}
+
+function toggleMenu() { document.getElementById('navMobile').classList.toggle('open'); }
+window.addEventListener('scroll', () => { document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20); });
+</script>
+</body>
+</html>

@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Water Calculator — Aqua Nexus</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><span class="logo-mark">◆</span><span class="logo-text">Aqua Nexus</span></a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="map.html">Zone Map</a>
+      <a href="chatbot.html">AI Advisory</a>
+      <a href="calculator.html" class="active">Calculator</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">ಕನ್ನಡ</button>
+    </div>
+    <button class="nav-burger" onclick="toggleMenu()">☰</button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="dashboard.html">Dashboard</a><a href="map.html">Zone Map</a>
+    <a href="chatbot.html">AI Advisory</a><a href="calculator.html">Calculator</a><a href="about.html">About</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="section-tag" data-en="Household · Daily Usage" data-kn="ಗೃಹ · ದೈನಂದಿನ ಬಳಕೆ">Household · Daily Usage</div>
+    <h1 data-en="Water Usage Calculator" data-kn="ನೀರಿನ ಬಳಕೆ ಕ್ಯಾಲ್ಕುಲೇಟರ್">Water Usage Calculator</h1>
+    <p data-en="Estimate your daily water consumption, your BWSSB bill, and discover how much you can save." data-kn="ನಿಮ್ಮ ದೈನಂದಿನ ನೀರಿನ ಬಳಕೆ, BWSSB ಬಿಲ್ ಮತ್ತು ಉಳಿಸಬಹುದಾದ ನೀರನ್ನು ಅಂದಾಜು ಮಾಡಿ.">Estimate your daily water consumption, your BWSSB bill, and discover how much you can save.</p>
+  </div>
+</div>
+
+<div class="section" style="padding-top:2.5rem">
+  <div class="container">
+    <div class="calc-grid">
+
+      <!-- INPUT SIDE -->
+      <div>
+        <div class="panel">
+          <div class="panel-title" data-en="Your Household Details" data-kn="ನಿಮ್ಮ ಮನೆಯ ವಿವರಗಳು">Your Household Details</div>
+
+          <div class="calc-section-title" data-en="Basic Info" data-kn="ಮೂಲ ಮಾಹಿತಿ">Basic Info</div>
+          <div class="calc-item">
+            <div class="calc-item-label">
+              <div data-en="Number of people" data-kn="ಜನರ ಸಂಖ್ಯೆ">Number of people</div>
+              <div class="calc-item-sub" data-en="In your household" data-kn="ನಿಮ್ಮ ಮನೆಯಲ್ಲಿ">In your household</div>
+            </div>
+            <div class="calc-input-wrap">
+              <input class="calc-num" id="c_people" type="number" value="4" min="1" max="20" oninput="calc()" />
+              <span class="calc-unit" data-en="people" data-kn="ಜನರು">people</span>
+            </div>
+          </div>
+
+          <div class="calc-section-title" style="margin-top:1.25rem" data-en="Daily Activities" data-kn="ದೈನಂದಿನ ಚಟುವಟಿಕೆಗಳು">Daily Activities</div>
+          <div class="calc-item">
+            <div class="calc-item-label">
+              <div data-en="Showers / baths per person" data-kn="ಪ್ರತಿ ವ್ಯಕ್ತಿಗೆ ಸ್ನಾನ">Showers / baths per person</div>
+              <div class="calc-item-sub" data-en="per day" data-kn="ಪ್ರತಿ ದಿನ">per day</div>
+            </div>
+            <div class="calc-input-wrap">
+              <input class="calc-num" id="c_showers" type="number" value="1" min="0" max="5" oninput="calc()" />
+              <span class="calc-unit" data-en="× 60 L" data-kn="× 60 ಲೀ">× 60 L</span>
+            </div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-item-label">
+              <div data-en="Toilet flushes per person" data-kn="ಪ್ರತಿ ವ್ಯಕ್ತಿಗೆ ಫ್ಲಷ್">Toilet flushes per person</div>
+              <div class="calc-item-sub" data-en="per day" data-kn="ಪ್ರತಿ ದಿನ">per day</div>
+            </div>
+            <div class="calc-input-wrap">
+              <input class="calc-num" id="c_flush" type="number" value="5" min="0" max="15" oninput="calc()" />
+              <span class="calc-unit" data-en="× 10 L" data-kn="× 10 ಲೀ">× 10 L</span>
+            </div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-item-label">
+              <div data-en="Cooking & drinking" data-kn="ಅಡುಗೆ & ಕುಡಿಯುವುದು">Cooking & drinking</div>
+              <div class="calc-item-sub" data-en="per person per day" data-kn="ಪ್ರತಿ ವ್ಯಕ್ತಿ ಪ್ರತಿ ದಿನ">per person per day</div>
+            </div>
+            <div class="calc-input-wrap">
+              <input class="calc-num" id="c_cooking" type="number" value="5" min="0" max="20" oninput="calc()" />
+              <span class="calc-unit">L</span>
+            </div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-item-label">
+              <div data-en="Handwashing & misc" data-kn="ಕೈ ತೊಳೆಯುವುದು & ಇತರ">Handwashing & misc</div>
+              <div class="calc-item-sub" data-en="per person per day" data-kn="ಪ್ರತಿ ವ್ಯಕ್ತಿ ಪ್ರತಿ ದಿನ">per person per day</div>
+            </div>
+            <div class="calc-input-wrap">
+              <input class="calc-num" id="c_hand" type="number" value="10" min="0" max="30" oninput="calc()" />
+              <span class="calc-unit">L</span>
+            </div>
+          </div>
+
+          <div class="calc-section-title" style="margin-top:1.25rem" data-en="Household Tasks" data-kn="ಮನೆಯ ಕಾರ್ಯಗಳು">Household Tasks</div>
+          <div class="calc-item">
+            <div class="calc-item-label">
+              <div data-en="Clothes washing (loads/week)" data-kn="ಬಟ್ಟೆ ತೊಳೆಯುವುದು (ಲೋಡ್/ವಾರ)">Clothes washing (loads/week)</div>
+              <div class="calc-item-sub" data-en="machine or hand wash" data-kn="ಯಂತ್ರ ಅಥವಾ ಕೈ ತೊಳೆಯುವಿಕೆ">machine or hand wash</div>
+            </div>
+            <div class="calc-input-wrap">
+              <input class="calc-num" id="c_laundry" type="number" value="5" min="0" max="21" oninput="calc()" />
+              <span class="calc-unit" data-en="× 80 L" data-kn="× 80 ಲೀ">× 80 L</span>
+            </div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-item-label">
+              <div data-en="Dish washing (times/day)" data-kn="ಪಾತ್ರೆ ತೊಳೆಯುವುದು (ಬಾರಿ/ದಿನ)">Dish washing (times/day)</div>
+            </div>
+            <div class="calc-input-wrap">
+              <input class="calc-num" id="c_dishes" type="number" value="3" min="0" max="10" oninput="calc()" />
+              <span class="calc-unit" data-en="× 15 L" data-kn="× 15 ಲೀ">× 15 L</span>
+            </div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-item-label">
+              <div data-en="Garden / plants watering" data-kn="ತೋಟ / ಗಿಡ ನೀರು">Garden / plants watering</div>
+              <div class="calc-item-sub" data-en="litres per day" data-kn="ಪ್ರತಿ ದಿನ ಲೀಟರ್">litres per day</div>
+            </div>
+            <div class="calc-input-wrap">
+              <input class="calc-num" id="c_garden" type="number" value="20" min="0" max="500" oninput="calc()" />
+              <span class="calc-unit">L</span>
+            </div>
+          </div>
+          <div class="calc-item">
+            <div class="calc-item-label">
+              <div data-en="Vehicle washing" data-kn="ವಾಹನ ತೊಳೆಯುವುದು">Vehicle washing</div>
+              <div class="calc-item-sub" data-en="times per week" data-kn="ವಾರಕ್ಕೆ ಬಾರಿ">times per week</div>
+            </div>
+            <div class="calc-input-wrap">
+              <input class="calc-num" id="c_car" type="number" value="1" min="0" max="7" oninput="calc()" />
+              <span class="calc-unit" data-en="× 150 L" data-kn="× 150 ಲೀ">× 150 L</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT SIDE -->
+      <div style="display:flex;flex-direction:column;gap:1.25rem">
+
+        <div class="result-card">
+          <div class="section-tag" data-en="Your Daily Usage" data-kn="ನಿಮ್ಮ ದೈನಂದಿನ ಬಳಕೆ">Your Daily Usage</div>
+          <div class="result-big" id="r_total">—</div>
+          <div class="result-unit" data-en="Litres per day" data-kn="ಪ್ರತಿ ದಿನ ಲೀಟರ್">Litres per day</div>
+          <div class="result-rows">
+            <div class="result-row">
+              <span class="result-row-label" data-en="Per person avg" data-kn="ಪ್ರತಿ ವ್ಯಕ್ತಿ ಸರಾಸರಿ">Per person avg</span>
+              <span class="result-row-val" id="r_pp">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-row-label" data-en="Monthly usage" data-kn="ಮಾಸಿಕ ಬಳಕೆ">Monthly usage</span>
+              <span class="result-row-val" id="r_monthly">—</span>
+            </div>
+            <div class="result-row">
+              <span class="result-row-label" data-en="vs. BIS standard (135 L/p/day)" data-kn="BIS ಮಾನದಂಡಕ್ಕೆ ಹೋಲಿಸಿದರೆ">vs. BIS standard (135 L/p/day)</span>
+              <span class="result-row-val" id="r_bis" style="color:#60a5fa">—</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-title" data-en="Estimated BWSSB Bill" data-kn="ಅಂದಾಜು BWSSB ಬಿಲ್">Estimated BWSSB Bill</div>
+          <div style="display:flex;flex-direction:column;gap:0.6rem" id="billRows"></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:1rem;padding-top:1rem;border-top:2px solid var(--ink)">
+            <span style="font-size:0.85rem;font-weight:600" data-en="Estimated Monthly Bill" data-kn="ಅಂದಾಜು ಮಾಸಿಕ ಬಿಲ್">Estimated Monthly Bill</span>
+            <span style="font-family:var(--font-display);font-size:1.5rem;color:var(--accent)" id="r_bill">—</span>
+          </div>
+        </div>
+
+        <div class="panel" style="border-color:var(--success)">
+          <div class="panel-title" style="color:var(--success)" data-en="💧 Savings Potential" data-kn="💧 ಉಳಿತಾಯ ಸಾಮರ್ಥ್ಯ">💧 Savings Potential</div>
+          <div id="savingsTips" style="display:flex;flex-direction:column;gap:0.6rem"></div>
+        </div>
+
+        <button class="btn-primary" onclick="downloadReport()" style="width:100%;justify-content:center" data-en="⬇ Download PDF Report" data-kn="⬇ PDF ವರದಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ">⬇ Download PDF Report</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2025 Aqua Nexus · Team #100</span>
+      <span data-en="Calculations based on BWSSB & BIS standards" data-kn="BWSSB & BIS ಮಾನದಂಡಗಳ ಆಧಾರದ ಮೇಲೆ ಲೆಕ್ಕಾಚಾರಗಳು">Calculations based on BWSSB & BIS standards</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/lang.js"></script>
+<script src="js/auth.js"></script>
+<script>
+function gv(id) { return parseFloat(document.getElementById(id).value) || 0; }
+
+function calc() {
+  const people = Math.max(1, gv('c_people'));
+  const shower  = people * gv('c_showers') * 60;
+  const flush   = people * gv('c_flush') * 10;
+  const cooking = people * gv('c_cooking');
+  const hand    = people * gv('c_hand');
+  const laundry = gv('c_laundry') * 80 / 7;
+  const dishes  = gv('c_dishes') * 15;
+  const garden  = gv('c_garden');
+  const car     = gv('c_car') * 150 / 7;
+
+  const total = Math.round(shower + flush + cooking + hand + laundry + dishes + garden + car);
+  const pp = Math.round(total / people);
+  const monthly = Math.round(total * 30 / 1000); // in KL
+  const bisStd = 135 * people;
+  const bisDiff = total - bisStd;
+
+  document.getElementById('r_total').textContent = total.toLocaleString('en-IN') + ' L';
+  document.getElementById('r_pp').textContent = pp + ' L/person';
+  document.getElementById('r_monthly').textContent = monthly + ' KL/month';
+  document.getElementById('r_bis').textContent = bisDiff > 0
+    ? '+' + Math.round(bisDiff) + ' L above standard'
+    : Math.abs(Math.round(bisDiff)) + ' L below standard ✓';
+  document.getElementById('r_bis').style.color = bisDiff > 0 ? '#f87171' : '#4ade80';
+
+  // BWSSB bill calculation
+  const kl = monthly;
+  let bill = 0, rows = '';
+  const slab1 = Math.min(kl, 8);
+  const slab2 = Math.max(0, Math.min(kl - 8, 17));
+  const slab3 = Math.max(0, kl - 25);
+  if (slab1 > 0) { bill += slab1 * 6; rows += billRow('0–8 KL', slab1, 6, slab1 * 6); }
+  if (slab2 > 0) { bill += slab2 * 30; rows += billRow('8–25 KL', slab2, 30, slab2 * 30); }
+  if (slab3 > 0) { bill += slab3 * 45; rows += billRow('25+ KL', slab3, 45, slab3 * 45); }
+  document.getElementById('billRows').innerHTML = rows;
+  document.getElementById('r_bill').textContent = '₹' + Math.round(bill).toLocaleString('en-IN');
+
+  // Savings tips
+  const tips = [];
+  if (gv('c_showers') >= 1) tips.push({ text: 'Switch to bucket bath (saves ~40 L/person/day)', save: 40 * people });
+  if (gv('c_flush') >= 4)   tips.push({ text: 'Dual-flush toilet saves ~4 L per flush', save: gv('c_flush') * 4 * people });
+  if (gv('c_car') >= 1)     tips.push({ text: 'Use dry/waterless car wash to save 150 L/wash', save: gv('c_car') * 150 / 7 * 0.8 });
+  if (gv('c_garden') >= 15) tips.push({ text: 'Drip irrigation for plants saves up to 60%', save: gv('c_garden') * 0.6 });
+  if (gv('c_laundry') >= 4) tips.push({ text: 'Washing full loads reduces cycles needed', save: 80 });
+  tips.push({ text: 'Fix one dripping tap = saves 15 L/day', save: 15 });
+
+  const totalSavable = Math.round(tips.reduce((s, t) => s + t.save, 0));
+  document.getElementById('savingsTips').innerHTML =
+    tips.slice(0, 4).map(t =>
+      `<div style="display:flex;justify-content:space-between;align-items:center;padding:0.6rem 0;border-bottom:1px solid var(--border);font-size:0.82rem;gap:1rem">
+        <span style="color:var(--ink-3)">${t.text}</span>
+        <span style="color:var(--success);font-weight:600;white-space:nowrap">−${Math.round(t.save)} L</span>
+      </div>`).join('') +
+    `<div style="margin-top:0.75rem;padding:0.75rem;background:var(--success-light);border-radius:var(--radius);font-size:0.85rem;color:var(--success)">
+      <strong>Total savable: ~${totalSavable} L/day</strong> — that's ₹${Math.round(totalSavable * 30 / 1000 * 15)} off your monthly bill.
+    </div>`;
+
+  window._calcData = { total, pp, monthly, kl, bill, totalSavable, people };
+}
+
+function billRow(slab, qty, rate, amt) {
+  return `<div style="display:flex;justify-content:space-between;font-size:0.82rem;padding:0.4rem 0;border-bottom:1px solid var(--border)">
+    <span style="color:var(--muted)">${slab}</span>
+    <span style="color:var(--muted)">${qty} KL × ₹${rate}</span>
+    <span style="font-weight:500">₹${Math.round(amt)}</span>
+  </div>`;
+}
+
+function downloadReport() {
+  const d = window._calcData;
+  if (!d) return;
+  const lang = localStorage.getItem('aq_lang') || 'en';
+  const content = `
+AQUA NEXUS — WATER USAGE REPORT
+Generated: ${new Date().toLocaleString('en-IN')}
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+HOUSEHOLD SUMMARY
+People in household : ${d.people}
+Daily usage         : ${d.total.toLocaleString('en-IN')} Litres
+Per person avg      : ${d.pp} L/day
+Monthly usage       : ${d.monthly} KL
+
+BIS Standard (135 L/p/day): ${135 * d.people} L/day
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+BWSSB BILL ESTIMATE
+
+Monthly Consumption : ${d.kl} KL
+Estimated Bill      : ₹${Math.round(d.bill).toLocaleString('en-IN')}
+
+Tariff Slabs:
+  0–8 KL   → ₹6/KL
+  8–25 KL  → ₹30/KL
+  25+ KL   → ₹45/KL
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SAVINGS POTENTIAL
+
+Estimated savable   : ~${d.totalSavable} L/day
+Potential saving    : ₹${Math.round(d.totalSavable * 30 / 1000 * 15)}/month
+
+TOP TIPS:
+1. Switch to bucket bath (save 40 L/person/day)
+2. Fix dripping taps (save 15 L/day each)
+3. Rainwater harvesting (mandatory for >1200 sq ft)
+4. Dual-flush toilets (save 4 L per flush)
+5. Drip irrigation for plants (save 60%)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+EMERGENCY CONTACTS
+BWSSB Helpline     : 1916 (24/7, Toll Free)
+Quality Complaint  : 080-22238888
+BBMP Control Room  : 080-22221188
+BWSSB Portal       : bwssb.karnataka.gov.in
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Aqua Nexus | Team #100 | Aavishkar Pravah 2.0
+Built for public good.
+  `.trim();
+
+  const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = 'AquaNexus_WaterReport.txt';
+  a.click(); URL.revokeObjectURL(url);
+}
+
+function toggleMenu() { document.getElementById('navMobile').classList.toggle('open'); }
+window.addEventListener('scroll', () => { document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20); });
+document.addEventListener('DOMContentLoaded', calc);
+</script>
+</body>
+</html>

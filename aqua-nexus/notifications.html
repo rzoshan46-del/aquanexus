@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Notifications — Aqua Nexus</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><span class="logo-mark">◆</span><span class="logo-text">Aqua Nexus</span></a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="map.html">Zone Map</a>
+      <a href="chatbot.html">AI Advisory</a>
+      <a href="notifications.html" class="active">Alerts</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">ಕನ್ನಡ</button>
+    </div>
+    <button class="nav-burger" onclick="toggleMenu()">☰</button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="dashboard.html">Dashboard</a><a href="map.html">Zone Map</a>
+    <a href="chatbot.html">AI Advisory</a><a href="notifications.html">Alerts</a><a href="about.html">About</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="section-tag" data-en="Personalised · Zone-specific" data-kn="ವೈಯಕ್ತಿಕ · ವಲಯ-ನಿರ್ದಿಷ್ಟ">Personalised · Zone-specific</div>
+    <h1 data-en="Alert Subscriptions" data-kn="ಎಚ್ಚರಿಕೆ ಚಂದಾದಾರಿಕೆಗಳು">Alert Subscriptions</h1>
+    <p data-en="Choose which water alerts and updates you want to receive for your zone." data-kn="ನಿಮ್ಮ ವಲಯಕ್ಕಾಗಿ ಯಾವ ನೀರಿನ ಎಚ್ಚರಿಕೆಗಳು ಮತ್ತು ನವೀಕರಣಗಳನ್ನು ಪಡೆಯಲು ಬಯಸುತ್ತೀರಿ ಎಂಬುದನ್ನು ಆರಿಸಿ.">Choose which water alerts and updates you want to receive for your zone.</p>
+  </div>
+</div>
+
+<div class="section" style="padding-top:2.5rem">
+  <div class="container">
+    <div style="display:grid;grid-template-columns:2fr 1fr;gap:2rem;align-items:start">
+
+      <div>
+        <!-- Zone selector -->
+        <div class="panel" style="margin-bottom:1.5rem">
+          <div class="panel-title" data-en="Your Monitored Zone" data-kn="ನಿಮ್ಮ ಮೇಲ್ವಿಚಾರಣಾ ವಲಯ">Your Monitored Zone</div>
+          <div class="form-group" style="margin-bottom:0">
+            <select class="form-input form-select" id="notifZone" onchange="saveZonePref()">
+              <option value="all" data-en="All Zones (Citywide)" data-kn="ಎಲ್ಲಾ ವಲಯಗಳು (ನಗರ ವ್ಯಾಪ್ತಿ)">All Zones (Citywide)</option>
+              <option>East Zone (Whitefield, KR Puram)</option>
+              <option>West Zone (Rajajinagar, Vijayanagar)</option>
+              <option>South Zone (JP Nagar, BTM Layout)</option>
+              <option>North Zone (Yelahanka, Hebbal)</option>
+              <option>Central Zone (MG Road, Shivajinagar)</option>
+              <option>South-East Zone (Koramangala, HSR)</option>
+              <option>Bommanahalli Zone</option>
+              <option>Dasarahalli Zone</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Alert toggles -->
+        <div class="panel">
+          <div class="panel-title" data-en="Alert Types" data-kn="ಎಚ್ಚರಿಕೆ ಪ್ರಕಾರಗಳು">Alert Types</div>
+          <div class="notif-options" id="notifOptions">
+
+            <div class="notif-row">
+              <div class="notif-info">
+                <h4 data-en="Supply Disruptions" data-kn="ಪೂರೈಕೆ ಅಡಚಣೆಗಳು">Supply Disruptions</h4>
+                <p data-en="Planned shutdowns, maintenance windows, and unexpected outages in your zone." data-kn="ನಿಮ್ಮ ವಲಯದಲ್ಲಿ ಯೋಜಿತ ಸ್ಥಗಿತಗಳು ಮತ್ತು ಅನಿರೀಕ್ಷಿತ ನಿಲುಗಡೆಗಳು.">Planned shutdowns, maintenance windows, and unexpected outages in your zone.</p>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="n_supply" checked onchange="savePrefs()" /><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-row">
+              <div class="notif-info">
+                <h4 data-en="Water Quality Alerts" data-kn="ನೀರಿನ ಗುಣಮಟ್ಟ ಎಚ್ಚರಿಕೆಗಳು">Water Quality Alerts</h4>
+                <p data-en="Boil-water advisories, contamination warnings and turbidity alerts." data-kn="ಕುದಿಸಿ ಬಳಸುವ ಸೂಚನೆಗಳು, ಮಾಲಿನ್ಯ ಎಚ್ಚರಿಕೆಗಳು.">Boil-water advisories, contamination warnings and turbidity alerts.</p>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="n_quality" checked onchange="savePrefs()" /><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-row">
+              <div class="notif-info">
+                <h4 data-en="Reservoir Level Alerts" data-kn="ಜಲಾಶಯ ಮಟ್ಟ ಎಚ್ಚರಿಕೆಗಳು">Reservoir Level Alerts</h4>
+                <p data-en="KRS Dam and Cauvery reservoir level updates when levels cross critical thresholds." data-kn="KRS ಅಣೆಕಟ್ಟು ಮತ್ತು ಕಾವೇರಿ ಜಲಾಶಯ ಮಟ್ಟ ನವೀಕರಣಗಳು.">KRS Dam and Cauvery reservoir level updates when levels cross critical thresholds.</p>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="n_reservoir" checked onchange="savePrefs()" /><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-row">
+              <div class="notif-info">
+                <h4 data-en="Tanker Availability" data-kn="ಟ್ಯಾಂಕರ್ ಲಭ್ಯತೆ">Tanker Availability</h4>
+                <p data-en="BWSSB water tanker availability updates, booking windows and new ATM locations." data-kn="BWSSB ವಾಟರ್ ಟ್ಯಾಂಕರ್ ಲಭ್ಯತೆ ನವೀಕರಣಗಳು.">BWSSB water tanker availability updates, booking windows and new ATM locations.</p>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="n_tanker" onchange="savePrefs()" /><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-row">
+              <div class="notif-info">
+                <h4 data-en="Conservation Advisories" data-kn="ಸಂರಕ್ಷಣಾ ಸಲಹೆಗಳು">Conservation Advisories</h4>
+                <p data-en="Water saving tips, seasonal advisories, and scheme updates from BWSSB." data-kn="ನೀರು ಉಳಿತಾಯ ಸಲಹೆಗಳು ಮತ್ತು BWSSB ಯೋಜನೆ ನವೀಕರಣಗಳು.">Water saving tips, seasonal advisories, and scheme updates from BWSSB.</p>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="n_conservation" checked onchange="savePrefs()" /><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-row">
+              <div class="notif-info">
+                <h4 data-en="Policy & Tariff Changes" data-kn="ನೀತಿ & ದರ ಬದಲಾವಣೆಗಳು">Policy & Tariff Changes</h4>
+                <p data-en="BWSSB tariff revisions, new mandates, and compliance deadlines." data-kn="BWSSB ದರ ಪರಿಷ್ಕರಣೆಗಳು ಮತ್ತು ಹೊಸ ಆದೇಶಗಳು.">BWSSB tariff revisions, new mandates, and compliance deadlines.</p>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="n_policy" onchange="savePrefs()" /><span class="toggle-slider"></span></label>
+            </div>
+
+            <div class="notif-row">
+              <div class="notif-info">
+                <h4 data-en="Complaint Status Updates" data-kn="ದೂರು ಸ್ಥಿತಿ ನವೀಕರಣಗಳು">Complaint Status Updates</h4>
+                <p data-en="Get notified when your submitted complaints are acknowledged or resolved." data-kn="ನಿಮ್ಮ ದೂರುಗಳನ್ನು ಸ್ವೀಕರಿಸಿದಾಗ ಅಥವಾ ಪರಿಹರಿಸಿದಾಗ ತಿಳಿಸಲಾಗುತ್ತದೆ.">Get notified when your submitted complaints are acknowledged or resolved.</p>
+              </div>
+              <label class="toggle-switch"><input type="checkbox" id="n_complaints" checked onchange="savePrefs()" /><span class="toggle-slider"></span></label>
+            </div>
+
+          </div>
+          <div style="margin-top:1.25rem;display:flex;gap:0.75rem">
+            <button class="btn-primary" onclick="savePrefs(true)" data-en="Save Preferences" data-kn="ಆದ್ಯತೆಗಳನ್ನು ಉಳಿಸಿ">Save Preferences</button>
+            <button class="btn-outline" onclick="toggleAll(true)" data-en="Enable All" data-kn="ಎಲ್ಲ ಸಕ್ರಿಯಗೊಳಿಸಿ">Enable All</button>
+            <button class="btn-outline" onclick="toggleAll(false)" data-en="Disable All" data-kn="ಎಲ್ಲ ನಿಷ್ಕ್ರಿಯಗೊಳಿಸಿ">Disable All</button>
+          </div>
+          <div class="auth-success-box" id="saveSuccess" style="margin-top:1rem"></div>
+        </div>
+      </div>
+
+      <!-- Sidebar: recent alerts feed -->
+      <div>
+        <div class="panel">
+          <div class="panel-title">
+            <span data-en="Recent Zone Alerts" data-kn="ಇತ್ತೀಚಿನ ವಲಯ ಎಚ್ಚರಿಕೆಗಳು">Recent Zone Alerts</span>
+            <span class="live-dot" data-en="LIVE" data-kn="ನೇರ">LIVE</span>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:0.85rem" id="alertFeed"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2025 Aqua Nexus · Team #100</span>
+      <span data-en="Preferences saved in your browser" data-kn="ಆದ್ಯತೆಗಳನ್ನು ನಿಮ್ಮ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಉಳಿಸಲಾಗಿದೆ">Preferences saved in your browser</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/lang.js"></script>
+<script src="js/auth.js"></script>
+<script>
+const PREF_KEY = 'aq_notif_prefs';
+
+const recentAlerts = [
+  { type: 'supply', icon: '🚰', label: 'Supply Disruption', zone: 'Koramangala Ward 68', msg: 'Supply restoration expected by 18:00 hrs today.', time: '2 hours ago', color: 'var(--warn)' },
+  { type: 'quality', icon: '⚠️', label: 'Quality Alert', zone: 'HSR Layout, BTM Layout', msg: 'Elevated turbidity detected. Boil water before use.', time: '5 hours ago', color: 'var(--danger)' },
+  { type: 'reservoir', icon: '💧', label: 'Reservoir Update', zone: 'Citywide', msg: 'KRS Dam at 52.4 ft — 42% capacity. Conservation advisory in effect.', time: '8 hours ago', color: 'var(--teal)' },
+  { type: 'tanker', icon: '🚛', label: 'Tanker Available', zone: 'Whitefield', msg: 'Emergency BWSSB tankers available for Whitefield zone. Book via 1916.', time: '12 hours ago', color: 'var(--accent)' },
+  { type: 'conservation', icon: '🌱', label: 'Conservation', zone: 'Citywide', msg: 'BWSSB advises 20% voluntary reduction during summer months.', time: '1 day ago', color: 'var(--success)' },
+];
+
+function loadPrefs() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREF_KEY) || '{}');
+    const zone = p.zone || 'all';
+    document.getElementById('notifZone').value = zone;
+    ['supply','quality','reservoir','tanker','conservation','policy','complaints'].forEach(k => {
+      const el = document.getElementById('n_' + k);
+      if (el && p[k] !== undefined) el.checked = p[k];
+    });
+  } catch(e) {}
+}
+
+function savePrefs(showMsg) {
+  const prefs = { zone: document.getElementById('notifZone').value };
+  ['supply','quality','reservoir','tanker','conservation','policy','complaints'].forEach(k => {
+    prefs[k] = document.getElementById('n_' + k)?.checked ?? false;
+  });
+  localStorage.setItem(PREF_KEY, JSON.stringify(prefs));
+  updateUserPrefs({ notifications: prefs });
+  if (showMsg) {
+    const el = document.getElementById('saveSuccess');
+    el.textContent = '✓ Preferences saved successfully.';
+    el.classList.add('show');
+    setTimeout(() => el.classList.remove('show'), 3000);
+  }
+}
+
+function saveZonePref() { savePrefs(false); }
+
+function toggleAll(val) {
+  ['supply','quality','reservoir','tanker','conservation','policy','complaints'].forEach(k => {
+    const el = document.getElementById('n_' + k);
+    if (el) el.checked = val;
+  });
+  savePrefs(true);
+}
+
+function renderAlertFeed() {
+  document.getElementById('alertFeed').innerHTML = recentAlerts.map(a => `
+    <div style="padding:0.85rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);border-left:3px solid ${a.color}">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:3px">
+        <span>${a.icon}</span>
+        <span style="font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:${a.color}">${a.label}</span>
+      </div>
+      <div style="font-size:0.8rem;font-weight:600;color:var(--ink);margin-bottom:2px">${a.zone}</div>
+      <div style="font-size:0.78rem;color:var(--ink-3);line-height:1.5">${a.msg}</div>
+      <div style="font-size:0.7rem;color:var(--muted);margin-top:4px">${a.time}</div>
+    </div>`).join('');
+}
+
+function toggleMenu() { document.getElementById('navMobile').classList.toggle('open'); }
+window.addEventListener('scroll', () => { document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20); });
+
+document.addEventListener('DOMContentLoaded', () => {
+  loadPrefs();
+  renderAlertFeed();
+  const user = getCurrentUser();
+  if (user?.zone) {
+    const sel = document.getElementById('notifZone');
+    if ([...sel.options].some(o => o.value === user.zone)) sel.value = user.zone;
+  }
+});
+</script>
+</body>
+</html>

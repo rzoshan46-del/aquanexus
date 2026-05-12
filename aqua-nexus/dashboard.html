@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Dashboard — Aqua Nexus</title>
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    .dashboard-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 2rem; }
+    .dash-section { display: grid; grid-template-columns: 2fr 1fr; gap: 1.5rem; margin-bottom: 2rem; }
+    .reservoir-list { display: flex; flex-direction: column; gap: 1rem; }
+    .reservoir-item { padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+    .reservoir-name { font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--ink); }
+    .reservoir-val { font-size: 0.75rem; color: var(--muted); margin-bottom: 8px; display: flex; justify-content: space-between; }
+    .refresh-bar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 0.75rem; }
+    .refresh-info { font-size: 0.8rem; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+    .quality-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 0.75rem; }
+    .quality-item { padding: 0.85rem 1rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); display: flex; justify-content: space-between; align-items: center; }
+    .quality-name { font-size: 0.82rem; font-weight: 500; color: var(--ink); }
+    .chart-bars { display: flex; flex-direction: column; gap: 0.85rem; }
+    .chart-row { display: flex; flex-direction: column; gap: 4px; }
+    .chart-label { font-size: 0.72rem; color: var(--muted); display: flex; justify-content: space-between; }
+    .chart-track { height: 8px; background: var(--border); border-radius: 4px; position: relative; overflow: visible; }
+    .chart-supply { height: 8px; border-radius: 4px; background: var(--teal); position: absolute; top: 0; left: 0; transition: width 0.8s ease; }
+    .chart-demand { height: 8px; border-radius: 4px; background: rgba(192,57,43,0.25); position: absolute; top: 0; left: 0; transition: width 0.8s ease; }
+    @media(max-width:900px){ .dashboard-grid{grid-template-columns:1fr 1fr;} .dash-section{grid-template-columns:1fr;} }
+    @media(max-width:500px){ .dashboard-grid{grid-template-columns:1fr 1fr;} }
+  </style>
+</head>
+<body>
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo"><span class="logo-mark">◆</span><span class="logo-text">Aqua Nexus</span></a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="map.html">Zone Map</a>
+      <a href="chatbot.html">AI Advisory</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="complaints.html">Complaints</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">ಕನ್ನಡ</button>
+    </div>
+    <button class="nav-burger" onclick="toggleMenu()">☰</button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="dashboard.html">Dashboard</a><a href="map.html">Zone Map</a>
+    <a href="chatbot.html">AI Advisory</a><a href="about.html">About</a>
+  </div>
+</nav>
+
+<div class="page-header">
+  <div class="container">
+    <div class="section-tag" data-en="Live · Updates every 5 min" data-kn="ನೇರ · ಪ್ರತಿ 5 ನಿಮಿಷಕ್ಕೆ ನವೀಕರಿಸುತ್ತದೆ">Live · Updates every 5 min</div>
+    <h1 data-en="Water Intelligence Dashboard" data-kn="ಜಲ ಬುದ್ಧಿಮತ್ತೆ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್">Water Intelligence Dashboard</h1>
+    <p data-en="Real-time supply, demand, reservoir and quality data across all Bangalore BBMP zones." data-kn="ಎಲ್ಲಾ ಬೆಂಗಳೂರು BBMP ವಲಯಗಳ ನೈಜ-ಸಮಯ ಪೂರೈಕೆ, ಬೇಡಿಕೆ ಮತ್ತು ಗುಣಮಟ್ಟ ಮಾಹಿತಿ.">Real-time supply, demand, reservoir and quality data across all Bangalore BBMP zones.</p>
+  </div>
+</div>
+
+<div class="section" style="padding-top:2.5rem">
+  <div class="container">
+
+    <!-- Refresh bar -->
+    <div class="refresh-bar">
+      <div class="refresh-info">
+        <span class="live-dot" style="display:flex;align-items:center;gap:6px;font-size:0.75rem;color:var(--success)">
+          <span style="width:7px;height:7px;background:var(--success);border-radius:50%;animation:pulse 1.5s infinite;display:inline-block"></span>
+          <span data-en="Live data" data-kn="ನೇರ ಮಾಹಿತಿ">Live data</span>
+        </span>
+        <span data-en="Last updated:" data-kn="ಕೊನೆಯ ನವೀಕರಣ:">Last updated:</span>
+        <strong id="lastUpdated">—</strong>
+      </div>
+      <button class="btn-outline" onclick="refreshAll()" style="padding:0.4rem 0.9rem;font-size:0.8rem" data-en="↻ Refresh" data-kn="↻ ನವೀಕರಿಸಿ">↻ Refresh</button>
+    </div>
+
+    <!-- Top metrics -->
+    <div class="dashboard-grid" id="topMetrics"></div>
+
+    <!-- Zone table + Reservoirs -->
+    <div class="dash-section">
+      <div class="panel">
+        <div class="panel-title">
+          <span data-en="Zone-wise Supply vs Demand" data-kn="ವಲಯ-ವಾರು ಪೂರೈಕೆ vs ಬೇಡಿಕೆ">Zone-wise Supply vs Demand</span>
+          <span class="live-dot" data-en="LIVE" data-kn="ನೇರ">LIVE</span>
+        </div>
+        <div class="chart-bars" id="zoneBars"></div>
+      </div>
+      <div>
+        <div class="panel" style="margin-bottom:1.5rem">
+          <div class="panel-title" data-en="Reservoir Levels" data-kn="ಜಲಾಶಯ ಮಟ್ಟಗಳು">Reservoir Levels</div>
+          <div class="reservoir-list" id="reservoirList"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Zone table -->
+    <div class="panel" style="margin-bottom:2rem;overflow-x:auto">
+      <div class="panel-title">
+        <span data-en="All Zones — Detailed View" data-kn="ಎಲ್ಲಾ ವಲಯಗಳು — ವಿವರವಾದ ನೋಟ">All Zones — Detailed View</span>
+      </div>
+      <table class="data-table" id="zoneTable">
+        <thead>
+          <tr>
+            <th data-en="Zone" data-kn="ವಲಯ">Zone</th>
+            <th data-en="Areas" data-kn="ಪ್ರದೇಶಗಳು">Areas</th>
+            <th data-en="Supply (MLD)" data-kn="ಪೂರೈಕೆ (MLD)">Supply (MLD)</th>
+            <th data-en="Demand (MLD)" data-kn="ಬೇಡಿಕೆ (MLD)">Demand (MLD)</th>
+            <th data-en="Quality" data-kn="ಗುಣಮಟ್ಟ">Quality</th>
+            <th data-en="Stress Level" data-kn="ಒತ್ತಡ ಮಟ್ಟ">Stress Level</th>
+          </tr>
+        </thead>
+        <tbody id="zoneTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Water Quality -->
+    <div class="panel">
+      <div class="panel-title" data-en="Water Quality by Area" data-kn="ಪ್ರದೇಶದಿಂದ ನೀರಿನ ಗುಣಮಟ್ಟ">Water Quality by Area</div>
+      <div class="quality-grid" id="qualityGrid"></div>
+    </div>
+
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="container">
+    <div class="footer-bottom">
+      <span>© 2026 Aqua Nexus · Team #100</span>
+      <span data-en="Data simulated from BWSSB public records" data-kn="BWSSB ಸಾರ್ವಜನಿಕ ದಾಖಲೆಗಳಿಂದ ಅನುಕರಿಸಿದ ಮಾಹಿತಿ">Data simulated from BWSSB public records</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/lang.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/data.js"></script>
+<script>
+const qualityAreas = [
+  { name: 'Koramangala', nameKn: 'ಕೋರಮಂಗಲ', q: 'Good' },
+  { name: 'Whitefield', nameKn: 'ವೈಟ್‌ಫೀಲ್ಡ್', q: 'Moderate' },
+  { name: 'HSR Layout', nameKn: 'HSR ಲೇಔಟ್', q: 'Poor' },
+  { name: 'Indiranagar', nameKn: 'ಇಂದಿರಾನಗರ', q: 'Good' },
+  { name: 'Jayanagar', nameKn: 'ಜಯನಗರ', q: 'Good' },
+  { name: 'BTM Layout', nameKn: 'BTM ಲೇಔಟ್', q: 'Moderate' },
+  { name: 'Rajajinagar', nameKn: 'ರಾಜಾಜಿನಗರ', q: 'Good' },
+  { name: 'Hebbal', nameKn: 'ಹೆಬ್ಬಾಳ', q: 'Good' },
+  { name: 'Electronic City', nameKn: 'ಎಲೆಕ್ಟ್ರಾನಿಕ್ ಸಿಟಿ', q: 'Poor' },
+  { name: 'JP Nagar', nameKn: 'JP ನಗರ', q: 'Moderate' },
+  { name: 'Yelahanka', nameKn: 'ಯಲಹಂಕ', q: 'Good' },
+  { name: 'Bellandur', nameKn: 'ಬೆಳ್ಳಂದೂರು', q: 'Poor' },
+];
+
+function renderDashboard() {
+  const lang = localStorage.getItem('aq_lang') || 'en';
+  const stats = getTotalStats();
+  const zones = getZoneData();
+  const reservoirs = getReservoirData();
+
+  // Last updated
+  document.getElementById('lastUpdated').textContent = stats.lastUpdated;
+
+  // Top metrics
+  document.getElementById('topMetrics').innerHTML = `
+    <div class="metric-card">
+      <div class="metric-label" data-en="Total Supply" data-kn="ಒಟ್ಟು ಪೂರೈಕೆ">${lang==='kn'?'ಒಟ್ಟು ಪೂರೈಕೆ':'Total Supply'}</div>
+      <div class="metric-value">${stats.supply}<span class="metric-unit">MLD</span></div>
+      <div class="metric-change down">↑ Live</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">${lang==='kn'?'ಒಟ್ಟು ಬೇಡಿಕೆ':'Total Demand'}</div>
+      <div class="metric-value">${stats.demand}<span class="metric-unit">MLD</span></div>
+      <div class="metric-change up">↑ Increasing</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">${lang==='kn'?'ಪೂರೈಕೆ ಅಂತರ':'Supply Gap'}</div>
+      <div class="metric-value" style="color:var(--danger)">${stats.gap}<span class="metric-unit">MLD</span></div>
+      <div class="metric-change up">Critical</div>
+    </div>
+    <div class="metric-card">
+      <div class="metric-label">${lang==='kn'?'ಆದಾಯ-ರಹಿತ ನೀರು':'Non-Revenue Water'}</div>
+      <div class="metric-value">${stats.nrw}<span class="metric-unit">%</span></div>
+      <div class="metric-change neutral">→ Stable</div>
+    </div>
+  `;
+
+  // Zone bars
+  const maxVal = Math.max(...zones.map(z => z.demand));
+  document.getElementById('zoneBars').innerHTML = zones.map(z => {
+    const sW = Math.round((z.supply / maxVal) * 100);
+    const dW = Math.round((z.demand / maxVal) * 100);
+    const zoneName = lang === 'kn' ? z.nameKn : z.name;
+    return `
+      <div class="chart-row">
+        <div class="chart-label"><span>${zoneName}</span><span>${z.supply} / ${z.demand} MLD</span></div>
+        <div class="chart-track" style="height:14px">
+          <div class="chart-demand" style="width:${dW}%;height:14px;opacity:0.3"></div>
+          <div class="chart-supply" style="width:${sW}%;height:14px"></div>
+        </div>
+      </div>`;
+  }).join('');
+
+  // Reservoir list
+  document.getElementById('reservoirList').innerHTML = reservoirs.map(r => {
+    const pct = Math.round((r.current / r.full) * 100);
+    const color = pct > 60 ? 'var(--teal)' : pct > 35 ? 'var(--warn)' : 'var(--danger)';
+    const rName = lang === 'kn' ? r.nameKn : r.name;
+    return `
+      <div class="reservoir-item">
+        <div class="reservoir-name">${rName}</div>
+        <div class="reservoir-val"><span>${r.current} ${r.unit}</span><span>${pct}%</span></div>
+        <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${color}"></div></div>
+      </div>`;
+  }).join('');
+
+  // Zone table
+  document.getElementById('zoneTableBody').innerHTML = zones.map(z => {
+    const zName = lang === 'kn' ? z.nameKn : z.name;
+    const qLabel = lang === 'kn' ? z.qualityKn : z.quality;
+    const sLabel = lang === 'kn' ? z.stressKn : z.stress;
+    const gap = z.demand - z.supply;
+    return `
+      <tr>
+        <td><strong>${zName}</strong></td>
+        <td style="font-size:0.78rem;color:var(--muted)">${z.areas}</td>
+        <td>${z.supply}</td>
+        <td>${z.demand} <span style="color:var(--danger);font-size:0.75rem">(−${gap > 0 ? gap : 0})</span></td>
+        <td><span class="badge ${qualityBadgeClass(z.quality)}">${qLabel}</span></td>
+        <td><span class="badge ${stressBadgeClass(z.stress)}">${sLabel}</span></td>
+      </tr>`;
+  }).join('');
+
+  // Quality grid
+  document.getElementById('qualityGrid').innerHTML = qualityAreas.map(a => {
+    const aName = lang === 'kn' ? a.nameKn : a.name;
+    const qLabel = lang === 'kn'
+      ? (a.q === 'Good' ? 'ಉತ್ತಮ' : a.q === 'Moderate' ? 'ಮಧ್ಯಮ' : 'ಕಳಪೆ')
+      : a.q;
+    return `
+      <div class="quality-item">
+        <span class="quality-name">${aName}</span>
+        <span class="badge ${qualityBadgeClass(a.q)}">${qLabel}</span>
+      </div>`;
+  }).join('');
+}
+
+function refreshAll() {
+  renderDashboard();
+  applyLang();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  renderDashboard();
+  setInterval(refreshAll, 300000); // 5 min
+});
+
+// override toggleLang to also re-render
+const _origToggle = toggleLang;
+function toggleLang() {
+  _origToggle();
+  renderDashboard();
+}
+
+function toggleMenu() {
+  document.getElementById('navMobile').classList.toggle('open');
+}
+
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 20);
+});
+</script>
+</body>
+</html>

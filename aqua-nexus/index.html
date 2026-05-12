@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Aqua Nexus — Sustainable Water Intelligence</title>
+  <meta name="description" content="AI-powered water management platform for Bangalore. Real-time data, smart advisory, and sustainable practices." />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/features.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <a href="index.html" class="nav-logo">
+      <span class="logo-mark">◆</span>
+      <span class="logo-text">Aqua Nexus</span>
+    </a>
+    <div class="nav-links">
+      <a href="dashboard.html">Dashboard</a>
+      <a href="map.html">Zone Map</a>
+      <a href="chatbot.html">AI Advisory</a>
+      <a href="calculator.html">Calculator</a>
+      <a href="complaints.html">Complaints</a>
+      <a href="about.html">About</a>
+    </div>
+    <div class="nav-actions">
+      <button class="lang-toggle" id="langToggle" onclick="toggleLang()">ಕನ್ನಡ</button>
+      <a href="login.html" class="btn-outline nav-login-btn" style="padding:0.4rem 1rem;font-size:0.85rem">Sign In</a>
+      <a href="dashboard.html" class="btn-primary">Live Data →</a>
+    </div>
+    <button class="nav-burger" onclick="toggleMenu()">☰</button>
+  </div>
+  <div class="nav-mobile" id="navMobile">
+    <a href="dashboard.html">Dashboard</a>
+    <a href="map.html">Zone Map</a>
+    <a href="chatbot.html">AI Advisory</a>
+    <a href="about.html">About</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="container">
+    <div class="hero-eyebrow" data-en="Bangalore Water Intelligence Platform" data-kn="ಬೆಂಗಳೂರು ಜಲ ಬುದ್ಧಿಮತ್ತೆ ವೇದಿಕೆ">Bangalore Water Intelligence Platform</div>
+    <h1 class="hero-title">
+      <span data-en="Water Crisis" data-kn="ಜಲ ಬಿಕ್ಕಟ್ಟು">Water Crisis</span><br />
+      <em data-en="Demands Intelligence" data-kn="ಬುದ್ಧಿಮತ್ತೆಯನ್ನು ಬೇಡುತ್ತದೆ">Demands Intelligence</em>
+    </h1>
+    <p class="hero-sub" data-en="Real-time water management analytics, AI-powered advisory, and zone-level data for all 198 wards of Bangalore." data-kn="ಬೆಂಗಳೂರಿನ 198 ವಾರ್ಡ್‌ಗಳ ನೈಜ-ಸಮಯ ಜಲ ನಿರ್ವಹಣೆ ವಿಶ್ಲೇಷಣೆ, AI ಸಲಹೆ ಮತ್ತು ವಲಯ ಮಟ್ಟದ ಮಾಹಿತಿ.">Real-time water management analytics, AI-powered advisory, and zone-level data for all 198 wards of Bangalore.</p>
+    <div class="hero-ctas">
+      <a href="dashboard.html" class="btn-primary" data-en="View Live Dashboard" data-kn="ಲೈವ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ವೀಕ್ಷಿಸಿ">View Live Dashboard</a>
+      <a href="chatbot.html" class="btn-outline" data-en="Ask AI Advisor" data-kn="AI ಸಲಹೆಗಾರರನ್ನು ಕೇಳಿ">Ask AI Advisor</a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="container">
+      <div class="stats-row">
+        <div class="stat-item">
+          <div class="stat-num" id="stat1">1,450</div>
+          <div class="stat-label" data-en="MLD Daily Demand" data-kn="ದಿನಕ್ಕೆ MLD ಬೇಡಿಕೆ">MLD Daily Demand</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat2">980</div>
+          <div class="stat-label" data-en="MLD Supply Available" data-kn="ಲಭ್ಯ MLD ಪೂರೈಕೆ">MLD Supply Available</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat3">32%</div>
+          <div class="stat-label" data-en="Non-Revenue Water Loss" data-kn="ಆದಾಯ-ರಹಿತ ನೀರಿನ ನಷ್ಟ">Non-Revenue Water Loss</div>
+        </div>
+        <div class="stat-divider"></div>
+        <div class="stat-item">
+          <div class="stat-num" id="stat4">198</div>
+          <div class="stat-label" data-en="Wards Monitored" data-kn="ಮೇಲ್ವಿಚಾರಣೆ ಮಾಡಿದ ವಾರ್ಡ್‌ಗಳು">Wards Monitored</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ALERT TICKER -->
+<div class="alert-bar" id="alertBar">
+  <div class="alert-inner">
+    <span class="alert-tag" data-en="LIVE ALERT" data-kn="ನೇರ ಎಚ್ಚರಿಕೆ">LIVE ALERT</span>
+    <span class="alert-ticker" id="alertTicker"></span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section features-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-tag" data-en="Platform Capabilities" data-kn="ವೇದಿಕೆ ಸಾಮರ್ಥ್ಯಗಳು">Platform Capabilities</div>
+      <h2 data-en="Built for Bangalore's Water Future" data-kn="ಬೆಂಗಳೂರಿನ ಜಲ ಭವಿಷ್ಯಕ್ಕಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ">Built for Bangalore's Water Future</h2>
+    </div>
+    <div class="features-grid">
+      <a href="dashboard.html" class="feature-card">
+        <div class="feature-icon">◈</div>
+        <h3 data-en="Real-Time Dashboard" data-kn="ನೈಜ-ಸಮಯ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್">Real-Time Dashboard</h3>
+        <p data-en="Live water supply, demand, reservoir levels and quality metrics across all BBMP zones updated every 5 minutes." data-kn="ಎಲ್ಲಾ BBMP ವಲಯಗಳಲ್ಲಿ ಪ್ರತಿ 5 ನಿಮಿಷಕ್ಕೆ ನವೀಕರಿಸಲಾಗುವ ನೈಜ ನೀರು ಪೂರೈಕೆ, ಬೇಡಿಕೆ ಮತ್ತು ಗುಣಮಟ್ಟ ಮೆಟ್ರಿಕ್ಸ್.">Live water supply, demand, reservoir levels and quality metrics across all BBMP zones updated every 5 minutes.</p>
+        <span class="feature-link" data-en="View Dashboard →" data-kn="ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ವೀಕ್ಷಿಸಿ →">View Dashboard →</span>
+      </a>
+      <a href="map.html" class="feature-card">
+        <div class="feature-icon">◉</div>
+        <h3 data-en="Zone Intelligence Map" data-kn="ವಲಯ ಬುದ್ಧಿಮತ್ತೆ ನಕ್ಷೆ">Zone Intelligence Map</h3>
+        <p data-en="Interactive ward-level map showing water stress index, supply schedules, quality ratings and infrastructure status." data-kn="ನೀರಿನ ಒತ್ತಡ ಸೂಚ್ಯಂಕ, ಪೂರೈಕೆ ವೇಳಾಪಟ್ಟಿ ಮತ್ತು ಮೂಲಸೌಕರ್ಯ ಸ್ಥಿತಿ ತೋರಿಸುವ ಸಂವಾದಾತ್ಮಕ ನಕ್ಷೆ.">Interactive ward-level map showing water stress index, supply schedules, quality ratings and infrastructure status.</p>
+        <span class="feature-link" data-en="View Map →" data-kn="ನಕ್ಷೆ ವೀಕ್ಷಿಸಿ →">View Map →</span>
+      </a>
+      <a href="chatbot.html" class="feature-card feature-card--accent">
+        <div class="feature-icon">◎</div>
+        <h3 data-en="AI Water Advisor" data-kn="AI ಜಲ ಸಲಹೆಗಾರ">AI Water Advisor</h3>
+        <p data-en="Ask anything about water conservation, quality, rights, and schemes. Powered by Gen AI with Bangalore-specific context." data-kn="ನೀರು ಸಂರಕ್ಷಣೆ, ಗುಣಮಟ್ಟ, ಹಕ್ಕುಗಳು ಮತ್ತು ಯೋಜನೆಗಳ ಬಗ್ಗೆ ಯಾವುದೇ ಪ್ರಶ್ನೆ ಕೇಳಿ.">Ask anything about water conservation, quality, rights, and schemes. Powered by Gen AI with Bangalore-specific context.</p>
+        <span class="feature-link" data-en="Ask Now →" data-kn="ಈಗ ಕೇಳಿ →">Ask Now →</span>
+      </a>
+      <a href="about.html" class="feature-card">
+        <div class="feature-icon">◇</div>
+        <h3 data-en="Policy & Compliance" data-kn="ನೀತಿ & ಅನುಸರಣೆ">Policy & Compliance</h3>
+        <p data-en="BWSSB water tariffs, conservation mandates, rainwater harvesting requirements and penalty structures explained simply." data-kn="BWSSB ನೀರಿನ ದರ, ಸಂರಕ್ಷಣೆ ಆದೇಶಗಳು ಮತ್ತು ದಂಡ ರಚನೆಗಳನ್ನು ಸರಳವಾಗಿ ವಿವರಿಸಲಾಗಿದೆ.">BWSSB water tariffs, conservation mandates, rainwater harvesting requirements and penalty structures explained simply.</p>
+        <span class="feature-link" data-en="Learn More →" data-kn="ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ →">Learn More →</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- CRISIS BAND -->
+<section class="crisis-band">
+  <div class="container">
+    <div class="crisis-inner">
+      <div class="crisis-text">
+        <div class="section-tag" data-en="The Problem" data-kn="ಸಮಸ್ಯೆ">The Problem</div>
+        <h2 data-en="Bangalore's Water Gap is Widening" data-kn="ಬೆಂಗಳೂರಿನ ಜಲ ಅಂತರ ಹೆಚ್ಚುತ್ತಿದೆ">Bangalore's Water Gap is Widening</h2>
+        <p data-en="With a daily demand of 1,450 MLD against a supply of only 980 MLD, Bangalore faces a 32% shortfall. Poor governance, infrastructure decay, and lack of data-driven management are deepening the crisis." data-kn="1,450 MLD ದೈನಂದಿನ ಬೇಡಿಕೆ ಮತ್ತು ಕೇವಲ 980 MLD ಪೂರೈಕೆಯೊಂದಿಗೆ, ಬೆಂಗಳೂರು 32% ಕೊರತೆ ಎದುರಿಸುತ್ತಿದೆ.">With a daily demand of 1,450 MLD against a supply of only 980 MLD, Bangalore faces a 32% shortfall. Poor governance, infrastructure decay, and lack of data-driven management are deepening the crisis.</p>
+        <a href="about.html" class="btn-primary" data-en="Read Full Report" data-kn="ಸಂಪೂರ್ಣ ವರದಿ ಓದಿ">Read Full Report</a>
+      </div>
+      <div class="crisis-visual">
+        <div class="gap-chart">
+          <div class="gap-bar-label" data-en="Daily Demand" data-kn="ದಿನಕ್ಕೆ ಬೇಡಿಕೆ">Daily Demand</div>
+          <div class="gap-bar"><div class="gap-fill gap-fill--demand" style="width:100%"><span>1,450 MLD</span></div></div>
+          <div class="gap-bar-label" data-en="Current Supply" data-kn="ಪ್ರಸ್ತುತ ಪೂರೈಕೆ">Current Supply</div>
+          <div class="gap-bar"><div class="gap-fill gap-fill--supply" style="width:67.6%"><span>980 MLD</span></div></div>
+          <div class="gap-bar-label" data-en="Gap" data-kn="ಅಂತರ">Gap</div>
+          <div class="gap-bar"><div class="gap-fill gap-fill--gap" style="width:32.4%"><span>470 MLD</span></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="nav-logo" style="margin-bottom:1rem">
+          <span class="logo-mark">◆</span>
+          <span class="logo-text">Aqua Nexus</span>
+        </div>
+        <p data-en="AI-powered water intelligence for a sustainable Bangalore. Built for Aavishkar Pravah 2.0 — 24-Hour Generative AI Hackathon." data-kn="ಸಮರ್ಥನೀಯ ಬೆಂಗಳೂರಿಗಾಗಿ AI-ಚಾಲಿತ ಜಲ ಬುದ್ಧಿಮತ್ತೆ.">AI-powered water intelligence for a sustainable Bangalore. Built for Aavishkar Pravah 2.0 — 24-Hour Generative AI Hackathon.</p>
+        <p class="footer-team" data-en="Team #100 · Environment Domain" data-kn="ತಂಡ #100 · ಪರಿಸರ ವಿಭಾಗ">Team #100 · Environment Domain</p>
+      </div>
+      <div class="footer-col">
+        <div class="footer-heading" data-en="Platform" data-kn="ವೇದಿಕೆ">Platform</div>
+        <a href="dashboard.html" data-en="Live Dashboard" data-kn="ಲೈವ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್">Live Dashboard</a>
+        <a href="map.html" data-en="Zone Map" data-kn="ವಲಯ ನಕ್ಷೆ">Zone Map</a>
+        <a href="chatbot.html" data-en="AI Advisor" data-kn="AI ಸಲಹೆಗಾರ">AI Advisor</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-heading" data-en="Data Sources" data-kn="ಮಾಹಿತಿ ಮೂಲಗಳು">Data Sources</div>
+        <a href="https://bwssb.karnataka.gov.in" target="_blank">BWSSB</a>
+        <a href="https://bbmp.gov.in" target="_blank">BBMP</a>
+        <a href="https://cpcb.nic.in" target="_blank" data-en="CPCB Water Quality" data-kn="CPCB ನೀರಿನ ಗುಣಮಟ್ಟ">CPCB Water Quality</a>
+        <a href="https://data.gov.in" target="_blank" data-en="Open Govt Data" data-kn="ಮುಕ್ತ ಸರ್ಕಾರಿ ಮಾಹಿತಿ">Open Govt Data</a>
+      </div>
+      <div class="footer-col">
+        <div class="footer-heading" data-en="Emergency" data-kn="ತುರ್ತು">Emergency</div>
+        <p class="footer-emergency">BWSSB Helpline<br /><strong>1916</strong></p>
+        <p class="footer-emergency" data-en="Water Quality Complaint" data-kn="ನೀರಿನ ಗುಣಮಟ್ಟ ದೂರು">Water Quality Complaint<br /><strong>080-22238888</strong></p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-en="© 2025 Aqua Nexus. Built for public good." data-kn="© 2025 ಅಕ್ವಾ ನೆಕ್ಸಸ್. ಸಾರ್ವಜನಿಕ ಒಳಿತಿಗಾಗಿ ನಿರ್ಮಿಸಲಾಗಿದೆ.">© 2025 Aqua Nexus. Built for public good.</span>
+      <span data-en="Data refreshes every 5 minutes" data-kn="ಮಾಹಿತಿ ಪ್ರತಿ 5 ನಿಮಿಷಕ್ಕೆ ನವೀಕರಿಸುತ್ತದೆ">Data refreshes every 5 minutes</span>
+    </div>
+  </div>
+</footer>
+
+<script src="js/lang.js"></script>
+<script src="js/auth.js"></script>
+<script src="js/alerts.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
